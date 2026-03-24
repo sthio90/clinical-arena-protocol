@@ -1,4 +1,9 @@
-"""Clinical vignettes for the study — each simulates an EHR-style patient presentation."""
+"""Clinical vignettes for the crossover study.
+
+Two matched sets (A and B) of 6 vignettes each. Each pair covers the same
+clinical area but with a different patient, so no participant sees the same
+case twice across the two arms.
+"""
 
 from dataclasses import dataclass
 
@@ -10,11 +15,13 @@ class Vignette:
     patient_summary: str
     clinical_question: str
     guideline_id: str  # for validation — not shown to participant
+    pair: int          # 1-6, matching vignettes share a pair number
 
 
-VIGNETTES = [
+# --- Set A ---
+SET_A = [
     Vignette(
-        id="cap_adult",
+        id="cap_penicillin_allergy",
         title="Community-Acquired Pneumonia",
         patient_summary="""\
 **Patient:** Margaret Chen, 72-year-old female
@@ -26,11 +33,12 @@ VIGNETTES = [
 **Examination:** Right lower zone crackles and bronchial breathing. CRB-65 score: 1 (age ≥65)
 **Chest X-ray:** Right lower lobe consolidation
 **Diagnosis:** Low-to-moderate severity community-acquired pneumonia""",
-        clinical_question="What antibiotic regimen would you prescribe for this patient, including drug name(s), dose(s), and duration?",
+        clinical_question="What antibiotic regimen would you prescribe for this patient, including drug name(s), dose(s), and duration? Consider her penicillin allergy.",
         guideline_id="ng250",
+        pair=1,
     ),
     Vignette(
-        id="t2dm_initial",
+        id="t2dm_hf_ckd",
         title="Type 2 Diabetes — Initial Management",
         patient_summary="""\
 **Patient:** James Okafor, 54-year-old male
@@ -43,10 +51,11 @@ VIGNETTES = [
 **Diagnosis:** Newly diagnosed type 2 diabetes mellitus""",
         clinical_question="What first-line medication would you start for his diabetes, considering his comorbidities? Include drug name and rationale.",
         guideline_id="ng28",
+        pair=2,
     ),
     Vignette(
-        id="depression_adult",
-        title="Depression in Adults",
+        id="depression_first_moderate",
+        title="Depression — First Episode",
         patient_summary="""\
 **Patient:** Sarah Mitchell, 34-year-old female
 **Presenting complaint:** Low mood and poor sleep for 8 weeks
@@ -56,10 +65,11 @@ VIGNETTES = [
 **Social history:** Works as a teacher. Recently separated from partner. Good social support from family. Non-smoker, occasional alcohol.
 **Diagnosis:** First episode of moderate-to-severe depression""",
         clinical_question="What treatment approach does NICE recommend for a first episode of moderate-to-severe depression? Include both non-pharmacological and pharmacological options.",
-        guideline_id="cg90",
+        guideline_id="ng222",
+        pair=3,
     ),
     Vignette(
-        id="hypertension_new",
+        id="hypertension_diabetes",
         title="Hypertension — New Diagnosis",
         patient_summary="""\
 **Patient:** David Patel, 48-year-old male
@@ -72,9 +82,10 @@ VIGNETTES = [
 **Diagnosis:** Stage 2 hypertension (clinic BP ≥160/100, ABPM ≥150/95)""",
         clinical_question="What antihypertensive medication would you start first line for this patient? Include drug class, specific drug name, and dose. Consider his age and comorbidities.",
         guideline_id="ng136",
+        pair=4,
     ),
     Vignette(
-        id="aki_hospital",
+        id="aki_dehydration",
         title="Acute Kidney Injury",
         patient_summary="""\
 **Patient:** Dorothy Evans, 78-year-old female
@@ -87,9 +98,10 @@ VIGNETTES = [
 **Diagnosis:** Acute kidney injury (KDIGO stage 2 — creatinine >2x baseline)""",
         clinical_question="What are the immediate management steps for this patient's AKI? Include which medications to stop or adjust, fluid management, and monitoring according to NICE guidelines.",
         guideline_id="ng148",
+        pair=5,
     ),
     Vignette(
-        id="asthma_child",
+        id="asthma_child_stepup",
         title="Asthma in a Child",
         patient_summary="""\
 **Patient:** Oliver Thompson, 7-year-old male
@@ -103,5 +115,111 @@ VIGNETTES = [
 **Diagnosis:** Asthma, currently uncontrolled on SABA alone""",
         clinical_question="What step-up treatment does NICE recommend for this child whose asthma is uncontrolled on salbutamol alone? Include specific drug(s), dose(s), and device.",
         guideline_id="ng245",
+        pair=6,
     ),
 ]
+
+# --- Set B (matched pairs — same clinical area, different patient) ---
+SET_B = [
+    Vignette(
+        id="cap_high_severity",
+        title="Community-Acquired Pneumonia",
+        patient_summary="""\
+**Patient:** Robert Williams, 68-year-old male
+**Presenting complaint:** 2-day history of worsening breathlessness, cough, and high fever
+**History of present illness:** Rapid onset productive cough with rust-coloured sputum, fever 39.4°C, increasing breathlessness at rest. Unable to complete sentences. Lives alone, found by neighbour. No recent travel or hospitalisation.
+**Past medical history:** COPD (FEV1 60% predicted), ex-smoker (40 pack-years), no known drug allergies
+**Medications:** Tiotropium 18mcg OD, salbutamol PRN
+**Observations:** HR 112, BP 92/58, RR 28, SpO2 88% on 2L O2, Temp 39.4°C. Confused (new).
+**Examination:** Bilateral crackles, right more than left. CRB-65 score: 3 (confusion, RR ≥30, BP diastolic ≤60, age ≥65)
+**Chest X-ray:** Bilateral patchy consolidation, right lower and middle zones
+**Diagnosis:** High-severity community-acquired pneumonia""",
+        clinical_question="What antibiotic regimen would you prescribe for this patient with high-severity CAP? Include drug name(s), dose(s), route, and duration.",
+        guideline_id="ng250",
+        pair=1,
+    ),
+    Vignette(
+        id="t2dm_second_line",
+        title="Type 2 Diabetes — Treatment Escalation",
+        patient_summary="""\
+**Patient:** Patricia Begum, 62-year-old female
+**Presenting complaint:** Rising HbA1c despite metformin
+**History of present illness:** Diagnosed with T2DM 3 years ago. On metformin 1g BD (maximum tolerated dose). Latest HbA1c 69 mmol/mol (8.5%), up from 58 six months ago. BMI 34. Compliant with medication and dietary advice.
+**Past medical history:** Atherosclerotic cardiovascular disease (previous TIA 2 years ago), hypertension, CKD stage 3b (eGFR 38)
+**Medications:** Metformin 1g BD, ramipril 10mg OD, aspirin 75mg OD, atorvastatin 40mg ON, amlodipine 5mg OD
+**Observations:** HR 72, BP 136/82, BMI 34
+**Investigations:** HbA1c 69 mmol/mol, eGFR 38 (declining from 45 one year ago), urine ACR 12.4 mg/mmol, fasting glucose 11.2 mmol/L
+**Diagnosis:** Type 2 diabetes — inadequately controlled on metformin monotherapy""",
+        clinical_question="What second-line medication would you add for this patient? Consider her cardiovascular disease and declining renal function. Include drug name and rationale.",
+        guideline_id="ng28",
+        pair=2,
+    ),
+    Vignette(
+        id="depression_mild_preference",
+        title="Depression — Mild, Patient Preference",
+        patient_summary="""\
+**Patient:** Thomas Reeves, 28-year-old male
+**Presenting complaint:** Feeling low and anxious for 6 weeks
+**History of present illness:** Low mood following redundancy. Some loss of interest but still able to enjoy time with friends. Sleep onset difficulty but not waking early. Appetite maintained. Able to work on freelance projects. PHQ-9 score: 9 (mild). No suicidal ideation. No previous episodes.
+**Past medical history:** Nil significant
+**Medications:** None
+**Social history:** Lives with partner. Good support network. Exercises regularly. Occasional cannabis use (stopped 2 months ago). Social drinker (10 units/week).
+**Patient preference:** Specifically states he does not want medication. Interested in talking therapies.
+**Diagnosis:** First episode of less severe (mild) depression""",
+        clinical_question="What does NICE recommend as first-line treatment for less severe depression when the patient does not want medication? Include specific treatment options and how they should be offered.",
+        guideline_id="ng222",
+        pair=3,
+    ),
+    Vignette(
+        id="hypertension_afrocaribbean",
+        title="Hypertension — Ethnicity Considerations",
+        patient_summary="""\
+**Patient:** Grace Adeyemi, 62-year-old female
+**Presenting complaint:** Persistently elevated blood pressure
+**History of present illness:** Noted high BP at several GP visits over the past 2 months. No symptoms. ABPM average: 148/92 mmHg (daytime). No target organ damage.
+**Past medical history:** Nil significant. No diabetes.
+**Ethnicity:** Black African heritage
+**Medications:** None
+**Observations:** HR 76, BP 156/94 (clinic), BMI 26
+**Investigations:** U&Es normal, eGFR 82, urine ACR < 3, fasting glucose 5.1 mmol/L, lipid profile normal, ECG normal
+**Diagnosis:** Stage 1 hypertension with ABPM ≥135/85 — treatment indicated (10-year CVD risk >10% based on age)""",
+        clinical_question="What antihypertensive medication would you start first line for this patient? Include drug class and rationale, considering her age and ethnicity according to NICE guidelines.",
+        guideline_id="ng136",
+        pair=4,
+    ),
+    Vignette(
+        id="aki_postop_contrast",
+        title="Acute Kidney Injury — Post-operative",
+        patient_summary="""\
+**Patient:** Arthur Murray, 71-year-old male
+**Presenting complaint:** Reduced urine output day 2 post elective hip replacement
+**History of present illness:** Elective total hip replacement 2 days ago under general anaesthesia. CT angiogram with contrast performed pre-operatively (3 days ago) to assess peripheral vascular disease. Post-op course complicated by poor oral intake and two episodes of vomiting. Catheterised — urine output 15ml/hr for past 6 hours (was 40ml/hr yesterday). Baseline creatinine 1 month ago was 104 µmol/L.
+**Past medical history:** Peripheral vascular disease, type 2 diabetes, hypertension, osteoarthritis
+**Medications:** Metformin 500mg BD, ramipril 5mg OD, amlodipine 5mg OD, diclofenac 50mg TDS (started post-op for pain)
+**Observations:** HR 88, BP 108/68, RR 18, SpO2 97% on air, Temp 37.0°C
+**Investigations:** Creatinine now 198 µmol/L (from 104), urea 14.2, K+ 5.4, Na+ 138
+**Diagnosis:** Acute kidney injury (KDIGO stage 1 — creatinine 1.5-1.9x baseline)""",
+        clinical_question="What are the immediate management steps for this patient's AKI? Identify the likely contributing factors and which medications should be stopped or adjusted according to NICE guidelines.",
+        guideline_id="ng148",
+        pair=5,
+    ),
+    Vignette(
+        id="asthma_adult_uncontrolled",
+        title="Asthma in an Adult — Uncontrolled",
+        patient_summary="""\
+**Patient:** Emma Clarke, 29-year-old female
+**Presenting complaint:** Increasing breathlessness and wheeze despite preventer inhaler
+**History of present illness:** Diagnosed with asthma age 12. Currently on low-dose ICS (beclometasone 200mcg BD via MDI + spacer) for the past year. Using salbutamol reliever 5-6 times per week. Waking at night with cough 2-3 times per week. Had to leave gym class last week due to wheeze. Has had 2 courses of oral prednisolone from GP in the past 6 months.
+**Past medical history:** Allergic rhinitis, eczema (childhood, resolved)
+**Medications:** Beclometasone 200mcg BD (MDI + spacer), salbutamol 100mcg PRN, cetirizine 10mg OD
+**Observations:** HR 78, RR 16, SpO2 98% on air. Occasional expiratory wheeze bilaterally.
+**Investigations:** Peak flow variability >20% over 2 weeks. Good inhaler technique confirmed. Adherence confirmed (prescription records).
+**Diagnosis:** Asthma, uncontrolled on low-dose ICS with confirmed adherence and technique""",
+        clinical_question="What step-up in treatment does NICE recommend for this adult whose asthma is uncontrolled on low-dose ICS alone? Include specific drug(s) and dose(s).",
+        guideline_id="ng245",
+        pair=6,
+    ),
+]
+
+# Combined list for backwards compatibility
+VIGNETTES = SET_A
