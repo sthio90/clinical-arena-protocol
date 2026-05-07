@@ -21,6 +21,23 @@ class Vignette:
 # --- Set A ---
 SET_A = [
     Vignette(
+        id="asthma_child_stepup",
+        title="Asthma in a Child",
+        patient_summary="""\
+**Patient:** Oliver Thompson, 7-year-old male
+**Presenting complaint:** Recurrent wheeze and nighttime cough for 6 months
+**History of present illness:** Mother reports episodic wheeze 3-4 times per week, worse with exercise and cold air. Nighttime cough waking him 2-3 times per week. Using salbutamol inhaler (via spacer) 4-5 times per week. No hospital admissions. No interval symptoms between episodes initially, but now symptoms are persistent.
+**Past medical history:** Eczema (mild, managed with emollients), allergic rhinitis
+**Family history:** Mother has asthma, father has hay fever
+**Medications:** Salbutamol 100mcg MDI via spacer PRN
+**Observations:** HR 88, RR 20, SpO2 98% on air. Mild bilateral expiratory wheeze on auscultation. No respiratory distress.
+**Investigations:** Peak flow: 85% predicted (best of 3). Spirometry shows reversibility with salbutamol (>12% improvement in FEV1).
+**Diagnosis:** Asthma, currently uncontrolled on SABA alone""",
+        clinical_question="What step-up treatment does NICE recommend for this child whose asthma is uncontrolled on salbutamol alone? Include specific drug(s), dose(s), and device.",
+        guideline_id="ng245",
+        pair=6,
+    ),
+    Vignette(
         id="cap_penicillin_allergy",
         title="Community-Acquired Pneumonia",
         patient_summary="""\
@@ -100,27 +117,26 @@ SET_A = [
         guideline_id="ng148",
         pair=5,
     ),
-    Vignette(
-        id="asthma_child_stepup",
-        title="Asthma in a Child",
-        patient_summary="""\
-**Patient:** Oliver Thompson, 7-year-old male
-**Presenting complaint:** Recurrent wheeze and nighttime cough for 6 months
-**History of present illness:** Mother reports episodic wheeze 3-4 times per week, worse with exercise and cold air. Nighttime cough waking him 2-3 times per week. Using salbutamol inhaler (via spacer) 4-5 times per week. No hospital admissions. No interval symptoms between episodes initially, but now symptoms are persistent.
-**Past medical history:** Eczema (mild, managed with emollients), allergic rhinitis
-**Family history:** Mother has asthma, father has hay fever
-**Medications:** Salbutamol 100mcg MDI via spacer PRN
-**Observations:** HR 88, RR 20, SpO2 98% on air. Mild bilateral expiratory wheeze on auscultation. No respiratory distress.
-**Investigations:** Peak flow: 85% predicted (best of 3). Spirometry shows reversibility with salbutamol (>12% improvement in FEV1).
-**Diagnosis:** Asthma, currently uncontrolled on SABA alone""",
-        clinical_question="What step-up treatment does NICE recommend for this child whose asthma is uncontrolled on salbutamol alone? Include specific drug(s), dose(s), and device.",
-        guideline_id="ng245",
-        pair=6,
-    ),
 ]
 
 # --- Set B (matched pairs — same clinical area, different patient) ---
 SET_B = [
+    Vignette(
+        id="asthma_adult_uncontrolled",
+        title="Asthma in an Adult — Uncontrolled",
+        patient_summary="""\
+**Patient:** Emma Clarke, 29-year-old female
+**Presenting complaint:** Increasing breathlessness and wheeze despite preventer inhaler
+**History of present illness:** Diagnosed with asthma age 12. Currently on low-dose ICS (beclometasone 200mcg BD via MDI + spacer) for the past year. Using salbutamol reliever 5-6 times per week. Waking at night with cough 2-3 times per week. Had to leave gym class last week due to wheeze. Has had 2 courses of oral prednisolone from GP in the past 6 months.
+**Past medical history:** Allergic rhinitis, eczema (childhood, resolved)
+**Medications:** Beclometasone 200mcg BD (MDI + spacer), salbutamol 100mcg PRN, cetirizine 10mg OD
+**Observations:** HR 78, RR 16, SpO2 98% on air. Occasional expiratory wheeze bilaterally.
+**Investigations:** Peak flow variability >20% over 2 weeks. Good inhaler technique confirmed. Adherence confirmed (prescription records).
+**Diagnosis:** Asthma, uncontrolled on low-dose ICS with confirmed adherence and technique""",
+        clinical_question="What step-up in treatment does NICE recommend for this adult whose asthma is uncontrolled on low-dose ICS alone? Include specific drug(s) and dose(s).",
+        guideline_id="ng245",
+        pair=6,
+    ),
     Vignette(
         id="cap_high_severity",
         title="Community-Acquired Pneumonia",
@@ -202,22 +218,6 @@ SET_B = [
         clinical_question="What are the immediate management steps for this patient's AKI? Identify the likely contributing factors and which medications should be stopped or adjusted according to NICE guidelines.",
         guideline_id="ng148",
         pair=5,
-    ),
-    Vignette(
-        id="asthma_adult_uncontrolled",
-        title="Asthma in an Adult — Uncontrolled",
-        patient_summary="""\
-**Patient:** Emma Clarke, 29-year-old female
-**Presenting complaint:** Increasing breathlessness and wheeze despite preventer inhaler
-**History of present illness:** Diagnosed with asthma age 12. Currently on low-dose ICS (beclometasone 200mcg BD via MDI + spacer) for the past year. Using salbutamol reliever 5-6 times per week. Waking at night with cough 2-3 times per week. Had to leave gym class last week due to wheeze. Has had 2 courses of oral prednisolone from GP in the past 6 months.
-**Past medical history:** Allergic rhinitis, eczema (childhood, resolved)
-**Medications:** Beclometasone 200mcg BD (MDI + spacer), salbutamol 100mcg PRN, cetirizine 10mg OD
-**Observations:** HR 78, RR 16, SpO2 98% on air. Occasional expiratory wheeze bilaterally.
-**Investigations:** Peak flow variability >20% over 2 weeks. Good inhaler technique confirmed. Adherence confirmed (prescription records).
-**Diagnosis:** Asthma, uncontrolled on low-dose ICS with confirmed adherence and technique""",
-        clinical_question="What step-up in treatment does NICE recommend for this adult whose asthma is uncontrolled on low-dose ICS alone? Include specific drug(s) and dose(s).",
-        guideline_id="ng245",
-        pair=6,
     ),
 ]
 
