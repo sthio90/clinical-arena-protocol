@@ -1,8 +1,11 @@
 """Clinical vignettes for the crossover study.
 
-Two matched sets (A and B) of 6 vignettes each. Each pair covers the same
+Two matched sets (A and B) of 7 vignettes each. Each pair covers the same
 clinical area but with a different patient, so no participant sees the same
 case twice across the two arms.
+
+Pairs 1-6: single-condition or dual-condition cases using NICE guidelines.
+Pair 7: multimorbidity (mLTC) cases using CESEL integrated pathways + NICE.
 """
 
 from dataclasses import dataclass
@@ -117,6 +120,22 @@ SET_A = [
         guideline_id="ng148",
         pair=5,
     ),
+    Vignette(
+        id="mltc_t2dm_ckd_htn",
+        title="Multimorbidity — T2DM, CKD & Hypertension Review",
+        patient_summary="""\
+**Patient:** Mohammed Rahman, 63-year-old male
+**Presenting complaint:** Annual long-term conditions review
+**History of present illness:** Known T2DM for 8 years, hypertension for 12 years, CKD stage 3b diagnosed 2 years ago. Currently on suboptimal medication — HbA1c rising, BP above target, not yet started on SGLT2 inhibitor. No acute complaints. Non-smoker.
+**Past medical history:** Type 2 diabetes mellitus, chronic kidney disease stage 3b, hypertension, hyperlipidaemia (no established CVD)
+**Medications:** Metformin 1g BD, gliclazide 80mg BD, amlodipine 10mg OD, atorvastatin 20mg ON
+**Observations:** HR 72, BP 154/92 (clinic), BMI 29
+**Investigations:** HbA1c 62 mmol/mol (target ≤48), eGFR 38 (stable over 12 months), urine ACR 45 mg/mmol, creatinine 142 µmol/L, K+ 4.8, Na+ 138, total cholesterol 5.2, non-HDL 3.8 mmol/L, LDL 2.9 mmol/L
+**Diagnosis:** Suboptimally controlled T2DM + CKD stage 3b + hypertension — annual integrated review""",
+        clinical_question="Outline the key medication changes you would make at this review to optimise management across all three conditions. Include specific drugs, targets, and your rationale for sequencing.",
+        guideline_id="ng28",
+        pair=7,
+    ),
 ]
 
 # --- Set B (matched pairs — same clinical area, different patient) ---
@@ -219,7 +238,65 @@ SET_B = [
         guideline_id="ng148",
         pair=5,
     ),
+    Vignette(
+        id="mltc_t2dm_htn_lipids",
+        title="Multimorbidity — T2DM & Hypertension Review",
+        patient_summary="""\
+**Patient:** Janet Okoro, 58-year-old female
+**Presenting complaint:** Annual long-term conditions review
+**History of present illness:** Known T2DM for 5 years, hypertension for 3 years. Reasonably well controlled but has not had a structured mLTC review before — conditions have been managed in separate appointments. Had a TIA 18 months ago (fully recovered). Non-smoker. Active — walks 30 minutes daily.
+**Past medical history:** Type 2 diabetes mellitus, hypertension, previous TIA (established cardiovascular disease), hyperlipidaemia
+**Ethnicity:** Black African heritage
+**Medications:** Metformin 1g BD (maximum tolerated dose), ramipril 10mg OD, amlodipine 5mg OD, atorvastatin 40mg ON, aspirin 75mg OD, clopidogrel 75mg OD
+**Observations:** HR 68, BP 146/88 (clinic), BMI 32
+**Investigations:** HbA1c 64 mmol/mol (target ≤48), eGFR 72 (stable), urine ACR 6.8 mg/mmol, creatinine 88 µmol/L, K+ 4.2, Na+ 140, total cholesterol 4.8, LDL 2.6 mmol/L, non-HDL 3.2 mmol/L
+**Diagnosis:** Suboptimally controlled T2DM + hypertension with established CVD — annual integrated review""",
+        clinical_question="Outline the key medication changes you would make at this review. Address her diabetes control, blood pressure target, and lipid management given her cardiovascular history. Include specific drugs and targets.",
+        guideline_id="ng28",
+        pair=7,
+    ),
 ]
 
 # Combined list for backwards compatibility
 VIGNETTES = SET_A
+
+# The CESEL mLTC pair — always included in every participant's session
+CESEL_PAIR = 7
+
+
+def select_vignettes_for_participant(
+    participant_id: str,
+    num_non_cesel: int = 2,
+) -> tuple[list[Vignette], list[Vignette]]:
+    """Select matched vignette pairs for a crossover participant.
+
+    Randomly selects ``num_non_cesel`` pairs from the non-CESEL pool
+    (pairs 1-6), plus the CESEL mLTC pair (pair 7) which always appears
+    last.  Selection is deterministic per participant_id — the same ID
+    always produces the same vignettes.
+
+    Returns ``(set_a_vignettes, set_b_vignettes)``.  The caller assigns
+    these to arms based on set_order randomisation.
+    """
+    import hashlib
+    import random
+
+    # Build lookup: pair number → Vignette
+    a_by_pair = {v.pair: v for v in SET_A}
+    b_by_pair = {v.pair: v for v in SET_B}
+
+    # Non-CESEL pairs available for random selection
+    non_cesel_pairs = sorted(p for p in a_by_pair if p != CESEL_PAIR)
+
+    # Deterministic random selection seeded by participant ID
+    seed = int(hashlib.md5(f"vignette_pairs_{participant_id}".encode()).hexdigest(), 16)
+    rng = random.Random(seed)
+    selected_pairs = sorted(
+        rng.sample(non_cesel_pairs, min(num_non_cesel, len(non_cesel_pairs)))
+    )
+
+    # Build vignette lists: selected non-CESEL pairs, then CESEL last
+    set_a = [a_by_pair[p] for p in selected_pairs] + [a_by_pair[CESEL_PAIR]]
+    set_b = [b_by_pair[p] for p in selected_pairs] + [b_by_pair[CESEL_PAIR]]
+
+    return set_a, set_b
