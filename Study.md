@@ -18,8 +18,8 @@ Does AI-assisted clinical guideline retrieval reduce the time to find evidence-b
 |----------------|-------------|
 | Type | Within-subjects crossover (AB/BA) |
 | Arms | AI-assisted guideline search vs Manual NICE website search |
-| Vignettes | 12 total: 6 matched pairs across clinical areas |
-| Randomisation | Deterministic hash-based, 4 groups (arm order × vignette set) |
+| Vignettes | 14 in the bank (7 matched pairs). Each participant sees **6** — 3 per arm (2 randomly selected non-CESEL pairs + 1 fixed CESEL mLTC pair) |
+| Randomisation | Deterministic hash-based: 4 groups (arm order × vignette set) plus per-participant selection of which non-CESEL pairs are shown |
 | Primary outcome | Time to answer (seconds) |
 | Secondary outcomes | Answer accuracy, self-rated confidence |
 
@@ -41,8 +41,22 @@ To eliminate this, we use **matched vignette pairs**. Each pair covers the same 
 | 4 | Hypertension — with diabetes, age 48 | Hypertension — Black African heritage, age 62 | NG136 |
 | 5 | AKI — dehydration, ACEi + diuretics | AKI — post-op, contrast + NSAID | NG148 |
 | 6 | Asthma child — step-up from SABA | Asthma adult — uncontrolled on low-dose ICS | NG245 |
+| 7 | mLTC — T2DM + CKD + HTN review | mLTC — T2DM + HTN + established CVD | CESEL mLTC (NG28/136/CKD + SEL lipids) |
 
 Participants never see the same patient twice. Knowing the answer to "pneumonia with penicillin allergy" does not help with "high-severity pneumonia in a COPD patient" — both require the same guideline but different sections.
+
+### Per-participant vignette selection
+
+Showing all 7 pairs to every participant would make each session too long (14 vignettes). Instead, each participant is shown **3 pairs per arm (6 vignettes total)**:
+
+- **2 non-CESEL pairs**, drawn at random from the pool of 6 (pairs 1–6), and
+- **1 fixed CESEL multimorbidity pair** (pair 7), which every participant completes and which always appears **last** in each arm.
+
+Selection is **deterministic per participant ID** (seeded hash), so the same ID always yields the same pairs and the study is fully reproducible. Crossover matching is preserved: whichever non-CESEL pairs are drawn, the participant sees Set A of that pair in one arm and the matched Set B in the other — same clinical domain, different patient. This spreads coverage of the 6 non-CESEL clinical areas across the sample while guaranteeing that every participant contributes data on the integrated multimorbidity (CESEL) case.
+
+### Why include a CESEL multimorbidity pair?
+
+Pairs 1–6 test single-condition guideline retrieval. Real primary care is increasingly about **multiple long-term conditions (mLTC)**, where guidance must be synthesised across several NICE guidelines. Pair 7 uses the **Clinical Effectiveness South East London (CESEL) mLTC prompt sheets**, which integrate the NICE hypertension, type 2 diabetes, CKD and SEL lipid-management pathways into a single cardiorenal-metabolic review. In the AI arm the assistant can call a dedicated CESEL pathway tool; in the manual arm participants must reconcile the underlying guidelines themselves. Fixing this pair for all participants ensures the multimorbidity comparison is powered.
 
 ### Counterbalancing (4 groups)
 
@@ -68,7 +82,7 @@ Group assignment is deterministic based on participant ID:
 group = MD5(participant_id) mod 4
 ```
 
-This is reproducible (same ID always gets the same group) and does not require a central randomisation service. For a definitive study, block randomisation with allocation concealment would be preferred.
+A second, independent hash of the participant ID selects **which 2 of the 6 non-CESEL pairs** that participant is shown (the CESEL pair is always included). Both steps are reproducible (same ID always gets the same group and the same pairs) and do not require a central randomisation service. For a definitive study, block randomisation with allocation concealment would be preferred.
 
 **Limitation:** With small sample sizes, hash-based allocation may produce imbalanced groups. Monitor group sizes during recruitment and consider re-assigning if severe imbalance occurs.
 
@@ -129,18 +143,19 @@ For a paired t-test with d=1.2:
 - **N = 10** participants for 80% power
 - **N = 13** for 90% power
 
-However, using a mixed-effects model (recommended — see analysis plan) with 6 vignettes per participant:
-- Each participant contributes 6 paired observations
-- The effective sample size is larger than N but less than N×6 due to within-subject correlation
+However, using a mixed-effects model (recommended — see analysis plan) with 6 vignettes per participant (3 per arm):
+- Each participant contributes 3 paired observations (matched Set A / Set B within each pair)
+- The effective sample size is larger than N but less than N×3 due to within-subject correlation
 - **N = 20** provides excellent power (>95%) even for moderate effects (d=0.5)
 
 ### Recruitment target
 **N = 25** (accounting for ~20% dropout/incomplete data)
 
 This gives:
-- 25 × 6 = 150 paired observations per arm
+- 25 × 3 = 75 paired observations per arm
 - ~6 participants per randomisation group
-- Sufficient power for primary analysis and exploratory subgroup analyses
+- Every participant contributes the fixed CESEL multimorbidity pair, plus 2 of the 6 non-CESEL pairs — so each non-CESEL clinical area is covered by roughly a third of the sample
+- Sufficient power for the primary analysis and the CESEL multimorbidity comparison
 
 ## Statistical Analysis Plan
 
@@ -195,7 +210,7 @@ Recruitment → Informed consent → Demographic questionnaire
 Welcome screen (study instructions)
     │
     ▼
-Arm 1 (6 vignettes):
+Arm 1 (3 vignettes: 2 non-CESEL pairs + CESEL pair last):
     For each vignette:
         1. Read patient record and clinical question
         2. Click "Begin" → timer starts
@@ -208,7 +223,7 @@ Arm 1 (6 vignettes):
 Crossover break (rest, instructions for next arm)
     │
     ▼
-Arm 2 (6 matched vignettes, other method):
+Arm 2 (3 matched vignettes, other method — CESEL pair last):
     Same procedure as Arm 1
     │
     ▼
@@ -218,7 +233,7 @@ Summary screen → Download results JSON
 Post-study debrief questionnaire (optional)
 ```
 
-Estimated total time: **45-60 minutes per participant** (including reading, searching, and writing answers for 12 vignettes).
+Estimated total time: **25-35 minutes per participant** (including reading, searching, and writing answers for 6 vignettes).
 
 ## Ethical Considerations
 
@@ -269,7 +284,8 @@ Each participant generates a JSON file containing:
 | Component | Purpose |
 |-----------|---------|
 | Streamlit | Web-based study interface |
-| LiteLLM + Claude Haiku | AI guideline assistant (tool-calling agent) |
+| Claude (Anthropic) with Gemini fallback | AI guideline assistant — tool-calling agent (4 tools) |
 | NICE Syndication API | Guideline content retrieval |
+| CESEL mLTC pathways | Local South East London multimorbidity prompt sheets, exposed via a dedicated agent tool for pair 7 |
 | Python | Backend (agent, API client, vignette definitions) |
 | JSON export | Data collection for analysis |
