@@ -133,7 +133,7 @@ SET_A = [
 **Investigations:** HbA1c 62 mmol/mol (target ≤48), eGFR 38 (stable over 12 months), urine ACR 45 mg/mmol, creatinine 142 µmol/L, K+ 4.8, Na+ 138, total cholesterol 5.2, non-HDL 3.8 mmol/L, LDL 2.9 mmol/L
 **Diagnosis:** Suboptimally controlled T2DM + CKD stage 3b + hypertension — annual integrated review""",
         clinical_question="Outline the key medication changes you would make at this review to optimise management across all three conditions. Include specific drugs, targets, and your rationale for sequencing.",
-        guideline_id="ng28",
+        guideline_id="cesel_t2dm_ckd_htn",  # Primary: CESEL mLTC pathway; supplementary: NG28
         pair=7,
     ),
 ]
@@ -252,7 +252,7 @@ SET_B = [
 **Investigations:** HbA1c 64 mmol/mol (target ≤48), eGFR 72 (stable), urine ACR 6.8 mg/mmol, creatinine 88 µmol/L, K+ 4.2, Na+ 140, total cholesterol 4.8, LDL 2.6 mmol/L, non-HDL 3.2 mmol/L
 **Diagnosis:** Suboptimally controlled T2DM + hypertension with established CVD — annual integrated review""",
         clinical_question="Outline the key medication changes you would make at this review. Address her diabetes control, blood pressure target, and lipid management given her cardiovascular history. Include specific drugs and targets.",
-        guideline_id="ng28",
+        guideline_id="cesel_t2dm_htn",  # Primary: CESEL mLTC pathway; supplementary: NG28
         pair=7,
     ),
 ]
@@ -262,6 +262,20 @@ VIGNETTES = SET_A
 
 # The CESEL mLTC pair — always included in every participant's session
 CESEL_PAIR = 7
+
+# Public CESEL source, shown to participants in the manual arm
+CESEL_PDF_URL = "https://www.selondonics.org/wp-content/uploads/dlm_uploads/1.-Clinical-mLTC-Care-v4.1.pdf"
+CESEL_LABEL = "CESEL Guideline question"
+
+
+def is_cesel(vignette: Vignette) -> bool:
+    """True if this vignette should be answered from CESEL pathways, not NICE."""
+    return vignette.pair == CESEL_PAIR
+
+
+def agent_mode_for(vignette: Vignette) -> str:
+    """Which agent tool group this vignette is restricted to."""
+    return "cesel" if is_cesel(vignette) else "nice"
 
 
 def select_vignettes_for_participant(
