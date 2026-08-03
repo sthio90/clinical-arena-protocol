@@ -284,7 +284,7 @@ Each participant generates a JSON file containing:
 | Component | Purpose |
 |-----------|---------|
 | Streamlit | Web-based study interface |
-| Claude (Anthropic) with Gemini fallback | AI guideline assistant — tool-calling agent (4 tools) |
+| Claude (Anthropic), sole provider | AI guideline assistant — tool-calling agent (4 tools) |
 | NICE Syndication API | Guideline content retrieval |
 | CESEL mLTC pathways | Local South East London multimorbidity prompt sheets, exposed via a dedicated agent tool for pair 7 |
 | Python | Backend (agent, API client, vignette definitions) |
