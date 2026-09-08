@@ -264,7 +264,7 @@ VIGNETTES = SET_A
 CESEL_PAIR = 7
 
 # Public CESEL source, shown to participants in the manual arm
-CESEL_PDF_URL = "https://www.selondonics.org/wp-content/uploads/dlm_uploads/1.-Clinical-mLTC-Care-v4.1.pdf"
+CESEL_PDF_URL = "https://www.selondonics.org/wp-content/uploads/dlm_uploads/1.-Clinical-mLTC-Care-v4.2.pdf"
 CESEL_LABEL = "CESEL Guideline question"
 
 
