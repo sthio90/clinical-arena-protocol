@@ -89,12 +89,15 @@ A second, independent hash of the participant ID selects **which 2 of the 6 non-
 ## Population
 
 ### Inclusion criteria
-- Registered General Practitioners (GPs) working in UK primary care
+- General Practitioners (GPs), GP trainees and resident doctors practising in the UK — the
+  registered population under KCL minimal-risk registration MRSP-25/26-58593 and the primary
+  population of interest (updated 31 August 2026; an earlier draft restricted inclusion to
+  registered GPs and wrongly excluded trainees)
 - Currently practising (at least 1 clinical session per week)
 
 ### Exclusion criteria
-- GP trainees or medical students (different baseline knowledge)
-- GPs who have previously used AI-assisted clinical guideline tools
+- Medical students (different baseline knowledge)
+- Doctors who have previously used AI-assisted clinical guideline tools
 
 ### Why GPs?
 - Encounter the widest range of clinical conditions across all vignette areas
@@ -104,7 +107,7 @@ A second, independent hash of the participant ID selects **which 2 of the 6 non-
 - Results are directly actionable — if AI helps GPs find guidelines faster, it has immediate practical implications
 
 ### Sampling strategy
-**Convenience sampling** from GP practices and professional networks. This limits generalizability but is practical for a pilot study. Record years of experience and practice setting as covariates.
+**Convenience sampling** from GP practices and professional networks. This limits generalisability; record clinician role, years of experience and practice setting as covariates and report subgroup results by role.
 
 ## Outcome Measures
 
@@ -131,31 +134,31 @@ A second, independent hash of the participant ID selects **which 2 of the 6 non-
 
 ## Sample Size Justification
 
+### Source of the assumptions
+An internal review of the study platform in May 2026 (6 clinicians of 5–16 years' experience, 3 vignettes per arm, 36 completed scenarios; `streamlit/evals/2026-05-17/`) recorded mean total completion time of 5.0 min with the agent versus 8.0 min with manual search. That ~3-minute per-participant difference is the expected effect below. The spread of per-participant differences was not estimated from that review; 2.5 min is an assumption and 3.5 min is used as a conservative upper bound.
+
 ### Assumptions
-- Expected time difference: ~3 minutes (AI faster)
-- SD of paired time differences: ~2.5 minutes
-- Cohen's d: ~1.2 (large effect)
-- Alpha: 0.05 (two-tailed)
-- Desired power: 80%
+- Expected per-participant time difference (mean over the 3 vignettes in each arm): ~3 minutes (AI faster)
+- SD of per-participant paired differences: 2.5 min (assumed) to 3.5 min (conservative)
+- Standardised effect: d ≈ 1.2 down to d ≈ 0.85
+- Alpha: 0.05 (two-tailed); target power: 80%
 
-### Calculation
-For a paired t-test with d=1.2:
-- **N = 10** participants for 80% power
-- **N = 13** for 90% power
+### Calculation (paired comparison of per-participant mean times)
+- d = 1.2 (SD 2.5 min): **N = 8** for 80% power; N = 10 gives ~92%
+- d = 0.85 (SD 3.5 min): **N = 13** for 80% power
+- For reference, a moderate effect (d = 0.5) would need N ≈ 34, and d = 0.4 would need N ≈ 52
 
-However, using a mixed-effects model (recommended — see analysis plan) with 6 vignettes per participant (3 per arm):
-- Each participant contributes 3 paired observations (matched Set A / Set B within each pair)
-- The effective sample size is larger than N but less than N×3 due to within-subject correlation
-- **N = 20** provides excellent power (>95%) even for moderate effects (d=0.5)
+The primary analysis is a mixed-effects model on vignette-level times (see analysis plan). Each participant contributes 3 paired observations; the mixed model is at least as efficient as the paired comparison above, so these figures are conservative for the primary analysis.
 
-### Recruitment target
-**N = 25** (accounting for ~20% dropout/incomplete data)
+### Minimum sample and recruitment rule
+**Minimum N = 25**, which covers the primary comparison under either spread assumption, allows for incomplete data (~20%) and for imbalance across the four hash-based allocation groups (~6 per group).
 
-This gives:
-- 25 × 3 = 75 paired observations per arm
-- ~6 participants per randomisation group
-- Every participant contributes the fixed CESEL multimorbidity pair, plus 2 of the 6 non-CESEL pairs — so each non-CESEL clinical area is covered by roughly a third of the sample
-- Sufficient power for the primary analysis and the CESEL multimorbidity comparison
+Recruitment does **not** stop at the minimum. It runs for a **fixed two-month window closing in October 2026** (provisionally 31 October 2026; see `statistical_analysis_plan.md` §4.1), set in advance and independent of outcomes. Arm-level outcomes are not inspected until the analysis plan is frozen. Continuing beyond the minimum is deliberate because:
+- precision on the time difference improves (95% CI half-width ≈ ±1.0 min at N = 25 vs ≈ ±0.7 min at N = 51, assuming SD 2.5 min);
+- subgroup analyses by clinician role (GP, GP trainee, resident doctor) need the extra participants;
+- safety errors are rare: with 3 answers per participant per arm, N = 51 gives ~153 answers per arm, for which zero observed harmful errors bounds the rate only below ~2%. More participants are needed to say anything useful about harmful-error frequency.
+
+Every participant contributes the fixed CESEL multimorbidity pair plus 2 of the 6 non-CESEL pairs, so each non-CESEL clinical area is covered by roughly a third of the sample.
 
 ## Statistical Analysis Plan
 
@@ -252,7 +255,7 @@ Estimated total time: **25-35 minutes per participant** (including reading, sear
 1. **Convenience sampling** — results may not generalise to all GPs
 2. **Simulated environment** — answering vignettes differs from real clinical practice (no time pressure from patients, no interruptions, no EHR context)
 3. **Hawthorne effect** — participants may search more carefully knowing they are being timed
-4. **Hash-based randomisation** — not allocation-concealed; acceptable for pilot but not definitive trial
+4. **Hash-based randomisation** — deterministic and reproducible but not allocation-concealed; group sizes may be imbalanced with small samples
 5. **Single session** — does not capture learning effects over time (do GPs get faster with AI after repeated use?)
 6. **Vignette matching** — pairs are matched by clinical area but may differ in difficulty; mitigated by counterbalancing set order
 7. **Answer accuracy** — assessed by human reviewers, introducing subjectivity; mitigated by dual review with kappa agreement
