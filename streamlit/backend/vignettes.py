@@ -264,6 +264,9 @@ VIGNETTES = SET_A
 CESEL_PAIR = 7
 
 # Public CESEL source, shown to participants in the manual arm
+# selondonics.org has dropped prior versions before (removed v4.1 the day v4.2
+# went up, and v4.2's own cover announces a further revision for autumn 2026) —
+# if this link 404s, that's why.
 CESEL_PDF_URL = "https://www.selondonics.org/wp-content/uploads/dlm_uploads/1.-Clinical-mLTC-Care-v4.2.pdf"
 CESEL_LABEL = "CESEL Guideline question"
 
