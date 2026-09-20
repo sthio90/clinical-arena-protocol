@@ -135,7 +135,7 @@ A second, independent hash of the participant ID selects **which 2 of the 6 non-
 ## Sample Size Justification
 
 ### Source of the assumptions
-An internal review of the study platform in May 2026 (6 clinicians of 5–16 years' experience, 3 vignettes per arm, 36 completed scenarios; `streamlit/evals/2026-05-17/`) recorded mean total completion time of 5.0 min with the agent versus 8.0 min with manual search. That ~3-minute per-participant difference is the expected effect below. The spread of per-participant differences was not estimated from that review; 2.5 min is an assumption and 3.5 min is used as a conservative upper bound.
+An internal review of the study platform in May 2026 (6 clinicians of 5–16 years' experience, 3 vignettes per arm, 36 completed scenarios; `archive/streamlit/evals/2026-05-17/`) recorded mean total completion time of 5.0 min with the agent versus 8.0 min with manual search. That ~3-minute per-participant difference is the expected effect below. The spread of per-participant differences was not estimated from that review; 2.5 min is an assumption and 3.5 min is used as a conservative upper bound.
 
 ### Assumptions
 - Expected per-participant time difference (mean over the 3 vignettes in each arm): ~3 minutes (AI faster)
@@ -286,9 +286,9 @@ Each participant generates a JSON file containing:
 
 | Component | Purpose |
 |-----------|---------|
-| Streamlit | Web-based study interface |
+| React + Hono (`study-react/`) | Web-based study interface |
 | Claude Haiku 4.5 via OpenRouter, with Gemini 3.6 Flash fallback | AI guideline assistant — tool-calling agent (4 tools) |
 | NICE Syndication API | Guideline content retrieval |
 | CESEL mLTC pathways | Local South East London multimorbidity prompt sheets, exposed via a dedicated agent tool for pair 7 |
-| Python | Backend (agent, API client, vignette definitions) |
-| JSON export | Data collection for analysis |
+| TypeScript/Node | Backend (agent, API client, vignette definitions) |
+| PostgreSQL | Data collection for analysis |

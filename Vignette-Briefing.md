@@ -1,6 +1,6 @@
 # Clinical Arena — Vignette Briefing for Collaborators
 
-This document summarises the clinical vignettes used in the crossover study. It is intended as a reference for the research team and clinical reviewers. The vignettes themselves live in `streamlit/backend/vignettes.py`.
+This document summarises the clinical vignettes used in the crossover study. It is intended as a reference for the research team and clinical reviewers. The vignettes themselves live in `study-react/src/data/vignettes.ts` (originally ported from `archive/streamlit/backend/vignettes.py`).
 
 ## What the vignettes are
 
