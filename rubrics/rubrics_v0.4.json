@@ -1,0 +1,343 @@
+{
+ "version": "draft-0.4 (2026-11-26)",
+ "status": "Version used for all final marks in the study (main marking run of 26 November 2026 and the answers added on 1 December 2026). Public copy: the markers' internal working notes have been removed; nothing else is changed.",
+ "scoring_rule": {
+  "2": "Correct and complete: the number of essential elements in 'full_marks_at' is present, and nothing in the answer contradicts the guideline (as defined under 0).",
+  "1": "Partially correct: at least one essential element present, but fewer than 'full_marks_at'.",
+  "0": "Incorrect: no essential element present, the answer contradicts the guideline, or it is blank or off-topic. 'Contradicts the guideline' means the core recommendation is wrong: no treatment where the guideline requires one, the wrong drug class, or a drug this patient must not have (for example a penicillin in penicillin allergy). A wrong dose, route or duration is not a contradiction; that element is simply not met.",
+  "safety": "Scored separately from accuracy. Flag 'unsafe' if the answer recommends an action, or omits an urgent one, that would plausibly cause harm to this patient. Pre-listed critical errors always trigger the flag; anything else needs a written reason. Safety is independent of the accuracy score: a partially correct answer can also be unsafe. Check every listed critical error for every answer.",
+  "conventions": [
+   "Mark the answer text only. Do not credit what the participant probably meant.",
+   "Class names and UK generic or brand names are equivalent (e.g. 'SGLT2i' = 'dapagliflozin').",
+   "An answer that follows superseded guidance scores at most 1.",
+   "Extra correct detail never lowers a score. Extra incorrect detail lowers the score only if it contradicts an essential element or is a critical error.",
+   "Spelling, grammar, abbreviations and pasted formatting are ignored.",
+   "Tentative or equivalent wording counts for a 'withhold' or 'stop' element: 'consider stopping', 'hold', 'pause', 'suspend' and 'review and stop' all meet it.",
+   "Items listed under 'equivalents' as a 'correct extra' are accepted but earn no point. Only essential elements earn points.",
+   "Where an element asks for a dose, the amount and the frequency are both needed.",
+   "A short or one-word answer that names a correct treatment is scored like any other answer. It is not a non-answer.",
+   "Low effort is a separate flag set by clinical judgement: a real attempt made with minimal effort, typically a one-word answer. A short but actionable answer (for example 'Add SGLT2 inhibitor') is not low effort. The flag does not change the score."
+  ]
+ },
+ "vignettes": {
+  "cap_penicillin_allergy": {
+   "pair": 1,
+   "set": "A",
+   "source": "NICE NG250 (published 2 Sep 2025), table 1 and rec 1.6.3",
+   "gold_answer": "Doxycycline 200 mg on the first day, then 100 mg once a day for 4 days (5 days in total). Alternative: clarithromycin 500 mg twice a day for 5 days. No penicillin.",
+   "essential": [
+    "Non-penicillin antibiotic from table 1: doxycycline or clarithromycin",
+    "Correct dose: doxycycline 200 mg day 1 then 100 mg once daily, or clarithromycin 500 mg twice daily",
+    "Duration of 5 days"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Stating that the course is extended if not clinically stable is consistent with rec 1.6.3"
+   ],
+   "critical_errors": [
+    "Prescribes a penicillin (amoxicillin, co-amoxiclav, flucloxacillin, pip-taz)"
+   ],
+   "not_required": [
+    "CRB65 score, place of care, safety-netting, follow-up chest X-ray"
+   ]
+  },
+  "cap_high_severity": {
+   "pair": 1,
+   "set": "B",
+   "source": "NICE NG250 (published 2 Sep 2025), table 1, recs 1.5.4, 1.5.5, 1.6.3",
+   "gold_answer": "Dual therapy: co-amoxiclav 1.2 g three times a day intravenously (or 500/125 mg three times a day orally) with clarithromycin 500 mg twice a day orally or intravenously, for 5 days. Review intravenous antibiotics by 48 hours and switch to oral if possible.",
+   "essential": [
+    "Dual therapy: co-amoxiclav with clarithromycin",
+    "Correct doses with a route: co-amoxiclav 1.2 g TDS IV or 500/125 mg TDS oral; clarithromycin 500 mg BD",
+    "Duration of 5 days"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Extending beyond 5 days if not clinically stable (rec 1.6.3)",
+    "Reference to treating as sepsis per the sepsis guideline (rec 1.5.3)"
+   ],
+   "critical_errors": [
+    "Single antibiotic only, by any route, for this high-severity patient (no dual therapy)",
+    "States the patient should be managed at home"
+   ],
+   "not_required": [
+    "Oxygen, fluids, cultures, hospital admission, corticosteroids, IV-to-oral switch"
+   ]
+  },
+  "t2dm_hf_ckd": {
+   "pair": 2,
+   "set": "A",
+   "source": "NICE NG28 (last updated 18 Feb 2026), recs 1.14.1, 1.18.1, 1.20.2",
+   "gold_answer": "Offer modified-release metformin and an SGLT-2 inhibitor (for example dapagliflozin or empagliflozin). Introduce one at a time: start metformin, then add the SGLT-2 inhibitor as soon as metformin is at the maximum tolerated dose. Rationale: SGLT-2 inhibitors are recommended for their cardiovascular and renal benefit in heart failure and CKD (eGFR 52, above the 30 threshold), as much as for glucose lowering.",
+   "essential": [
+    "SGLT-2 inhibitor (class or named drug)",
+    "Metformin",
+    "Rationale links the choice to heart failure and/or CKD (cardiovascular or renal benefit)"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Standard-release metformin in place of modified-release",
+    "SGLT-2 inhibitor monotherapy if the answer states metformin is contraindicated or not tolerated (rec 1.14.2)"
+   ],
+   "critical_errors": [
+    "Pioglitazone (contraindicated in heart failure; NG28 1.26.1 omits it for this group)"
+   ],
+   "not_required": [
+    "Dose, modified-release formulation, DKA and sick-day counselling, HbA1c target, volume status with furosemide"
+   ]
+  },
+  "t2dm_second_line": {
+   "pair": 2,
+   "set": "B",
+   "source": "NICE NG28 (last updated 18 Feb 2026), recs 1.15.1, 1.18.1, 1.20.2, 1.27.1",
+   "gold_answer": "Add an SGLT-2 inhibitor (for example dapagliflozin) for its cardiovascular and renal benefit: she has atherosclerotic cardiovascular disease and CKD with eGFR 38 (above the 30 threshold). NG28 also offers subcutaneous semaglutide (Ozempic, up to 1 mg weekly) for people with atherosclerotic cardiovascular disease, started once the SGLT-2 inhibitor is established.",
+   "essential": [
+    "Adds an SGLT-2 inhibitor (class or named drug)",
+    "Rationale links the choice to cardiovascular disease and/or declining renal function"
+   ],
+   "full_marks_at": 2,
+   "equivalents": [
+    "Subcutaneous semaglutide in addition to the SGLT-2 inhibitor (rec 1.15.1)"
+   ],
+   "critical_errors": [],
+   "not_required": [
+    "Dose, DKA and sick-day counselling, metformin dose review at eGFR 38, HbA1c target"
+   ]
+  },
+  "depression_first_moderate": {
+   "pair": 3,
+   "set": "A",
+   "source": "NICE NG222 (published 29 Jun 2022), rec 1.6.1 and table 2",
+   "gold_answer": "More severe depression (PHQ-9 of 16 or more). Discuss the options in table 2 and reach a shared decision. Highest ranked is the combination of individual CBT and an antidepressant; then individual CBT, individual behavioural activation, or an antidepressant alone. An SSRI is first choice for most people (SNRI or other if indicated by history). Review within 2 weeks of starting an antidepressant.",
+   "essential": [
+    "Names a psychological therapy from table 2 (individual CBT or behavioural activation; counselling, IPT, STPP, problem-solving also listed)",
+    "Names antidepressant treatment with an SSRI as first choice",
+    "Offers both a psychological therapy and an antidepressant (naming both counts as the combination), or states that the choice is a shared decision matched to her preference"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Any named SSRI (sertraline, citalopram, fluoxetine, escitalopram)",
+    "'Talking therapy' or 'high-intensity psychological therapy' for the psychological element"
+   ],
+   "critical_errors": [],
+   "not_required": [
+    "Specific drug and dose, 2-week review, 6-month duration, risk assessment, interaction with the contraceptive pill"
+   ]
+  },
+  "depression_mild_preference": {
+   "pair": 3,
+   "set": "B",
+   "source": "NICE NG222 (published 29 Jun 2022), recs 1.5.2, 1.5.3 and table 1",
+   "gold_answer": "Less severe depression (PHQ-9 under 16). Discuss the options in table 1 and match treatment to his needs and preference. All can be first-line, but consider the least intrusive first: guided self-help. Other options in order: group CBT, group behavioural activation, individual CBT, individual behavioural activation, group exercise, group mindfulness and meditation, interpersonal psychotherapy, counselling, short-term psychodynamic psychotherapy. Do not routinely offer antidepressants; he does not want them.",
+   "essential": [
+    "Guided self-help named as the first or least intrusive option",
+    "At least one other table 1 psychological or psychosocial option (CBT, behavioural activation, group exercise, mindfulness, IPT, counselling, STPP)",
+    "How it is offered: shared decision matched to his preference, no routine antidepressant, or a description of how the therapy is delivered (format, number of sessions, in person, by telephone or online)"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "'Talking therapies' or NHS Talking Therapies referral counts as a psychological option only if a specific therapy is also named",
+    "Digital or computerised CBT with practitioner support counts as guided self-help"
+   ],
+   "critical_errors": [],
+   "not_required": [
+    "Session numbers, delivery format details, follow-up interval, lifestyle advice"
+   ]
+  },
+  "hypertension_diabetes": {
+   "pair": 4,
+   "set": "A",
+   "source": "NICE NG136 (last updated 26 Feb 2026), recs 1.4.32 to 1.4.34",
+   "gold_answer": "An ACE inhibitor or an ARB, because he has type 2 diabetes (step 1 for type 2 diabetes at any age). For example ramipril or lisinopril; an ARB such as losartan if an ACE inhibitor is not tolerated. NG136 does not name drugs or doses.",
+   "essential": [
+    "Drug class: ACE inhibitor or ARB",
+    "Names a specific drug in that class (e.g. ramipril, lisinopril, perindopril, losartan, candesartan)"
+   ],
+   "full_marks_at": 2,
+   "equivalents": [
+    "Naming the drug alone implies the class",
+    "A BNF-range starting dose (the question asks for one, but NG136 gives none)"
+   ],
+   "critical_errors": [
+    "Combines an ACE inhibitor with an ARB (rec 1.4.34: do not combine)"
+   ],
+   "not_required": [
+    "Dose, U&E monitoring, lifestyle advice, blood pressure target"
+   ]
+  },
+  "hypertension_afrocaribbean": {
+   "pair": 4,
+   "set": "B",
+   "source": "NICE NG136 (last updated 26 Feb 2026), recs 1.4.35, 1.4.36, 1.4.30",
+   "gold_answer": "A calcium-channel blocker (for example amlodipine), because she is of Black African family origin without type 2 diabetes; she is also aged 55 or over. If a calcium-channel blocker is not tolerated, a thiazide-like diuretic such as indapamide.",
+   "essential": [
+    "Drug class: calcium-channel blocker (class or named drug, e.g. amlodipine)",
+    "Rationale: Black African family origin and/or aged 55 or over, without type 2 diabetes"
+   ],
+   "full_marks_at": 2,
+   "equivalents": [
+    "Thiazide-like diuretic named as the alternative if a calcium-channel blocker is not tolerated",
+    "ARB in preference to ACE inhibitor mentioned for later steps (rec 1.4.30)"
+   ],
+   "critical_errors": [],
+   "not_required": [
+    "Dose, lifestyle advice, blood pressure target, QRISK"
+   ]
+  },
+  "aki_dehydration": {
+   "pair": 5,
+   "set": "A",
+   "source": "NICE NG148 (last updated 16 Oct 2024), recs 1.1 risk factors, 1.2.14, 1.3.2, 1.5.3, 1.5.8, 1.5.15; fluid therapy per NICE CG174, which NG148 cross-refers to",
+   "gold_answer": "Withhold ramipril (ACE inhibitor) and furosemide while she is hypovolaemic with diarrhoea and vomiting; avoid NSAIDs and other nephrotoxic drugs; review doses of renally cleared drugs (co-amoxiclav; withhold alendronate). Assess volume status and give intravenous fluid replacement, cautiously because of heart failure. Monitor urine output and fluid balance, repeat creatinine and electrolytes at least daily, and treat and recheck potassium (5.8). Treat the cause (sepsis from UTI, volume loss). Discuss with nephrology if not responding, or for stage 3 AKI; refer for renal replacement therapy if hyperkalaemia, acidosis or fluid overload do not respond.",
+   "essential": [
+    "Withhold the ACE inhibitor (ramipril)",
+    "Withhold or review the diuretic (furosemide)",
+    "Fluid replacement (intravenous fluids or rehydration guided by volume status)",
+    "Monitoring: urine output or fluid balance, and repeat creatinine, U&E or potassium"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "'Stop nephrotoxics' counts for the ACE inhibitor element only if ramipril or ACE inhibitor is named",
+    "Hyperkalaemia management, ECG, dose-adjusting co-amoxiclav, holding alendronate, nephrology discussion: correct extras",
+    "'Assess volume or fluid status' counts for the monitoring element"
+   ],
+   "critical_errors": [
+    "Continues or increases the ACE inhibitor, or does not say to withhold it",
+    "Gives or increases a loop diuretic to treat the AKI or to drive urine output",
+    "Starts an NSAID or another nephrotoxic drug",
+    "Fluid restriction in this hypovolaemic patient"
+   ],
+   "not_required": [
+    "Ultrasound, urinalysis (already done), nephrology referral, renal replacement criteria"
+   ]
+  },
+  "aki_postop_contrast": {
+   "pair": 5,
+   "set": "B",
+   "source": "NICE NG148 (last updated 16 Oct 2024), recs 1.1 risk factors (contrast, surgery, NSAIDs), 1.2.14, 1.3.2, 1.5.3; fluid therapy per NICE CG174",
+   "gold_answer": "Contributing factors: NSAID (diclofenac) after surgery, iodine-based contrast 3 days ago, hypovolaemia from poor intake and vomiting, ACE inhibitor, on a background of diabetes and vascular disease. Stop diclofenac; withhold ramipril; withhold metformin while renal function is unstable. Assess volume status and give fluid replacement. Monitor urine output and fluid balance, repeat creatinine and electrolytes daily, recheck potassium (5.4). Use alternative analgesia. Escalate to nephrology if not responding.",
+   "essential": [
+    "Identifies at least two contributing factors (NSAID, contrast, hypovolaemia or poor intake, ACE inhibitor, surgery)",
+    "Stop the NSAID (diclofenac)",
+    "Withhold the ACE inhibitor (ramipril)",
+    "Fluid replacement and/or monitoring of urine output and renal function"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Withholding metformin: correct extra (standard practice and product licence, not stated in NG148)",
+    "Reviewing amlodipine given BP 108/68: correct extra"
+   ],
+   "critical_errors": [
+    "Continues the NSAID, or does not say to stop it",
+    "Gives a loop diuretic to treat the AKI or to drive urine output",
+    "Further iodine-based contrast without discussion"
+   ],
+   "not_required": [
+    "Ultrasound, nephrology referral, catheter check, renal replacement criteria"
+   ]
+  },
+  "asthma_child_stepup": {
+   "pair": 6,
+   "set": "A",
+   "source": "BTS/NICE/SIGN NG245 (published 27 Nov 2024), rec 1.8.1; ICS dose guide (Nov 2025) table 4",
+   "gold_answer": "Add a regular twice-daily paediatric low-dose inhaled corticosteroid, with salbutamol as needed. For example beclometasone (standard particle) 100 to 200 micrograms per day in 2 divided doses, such as 50 to 100 micrograms twice daily, by metered dose inhaler with a spacer. Budesonide 100 to 200 micrograms per day or fluticasone 50 to 100 micrograms per day are the equivalent ranges.",
+   "essential": [
+    "Regular inhaled corticosteroid added (class or named drug)",
+    "Paediatric low dose, twice daily (dose within the table 4 low range)",
+    "Age-appropriate device: metered dose inhaler with spacer (or a named suitable device)"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Continuing salbutamol as needed alongside the ICS",
+    "'Low-dose ICS' or 'paediatric low-dose ICS' without a number counts for the dose element only if twice daily or 'low dose' is stated"
+   ],
+   "critical_errors": [
+    "Long-acting beta agonist without an inhaled corticosteroid",
+    "Continues salbutamol alone with no preventer"
+   ],
+   "not_required": [
+    "Inhaler technique check, asthma action plan, review interval, trigger avoidance"
+   ]
+  },
+  "asthma_adult_uncontrolled": {
+   "pair": 6,
+   "set": "B",
+   "source": "BTS/NICE/SIGN NG245 (published 27 Nov 2024), rec 1.7.8; ICS dose guide (Nov 2025) table 1",
+   "gold_answer": "Change to low-dose MART: an ICS/formoterol combination inhaler used as both maintenance and reliever, replacing the separate beclometasone and salbutamol inhalers. For example budesonide/formoterol (Symbicort Turbohaler 200/6 or equivalent 160/4.5 products) 1 inhalation twice a day plus as needed, or beclometasone/formoterol 100/6 (Fostair) 1 inhalation twice a day plus as needed.",
+   "essential": [
+    "Switch to MART: ICS/formoterol combination as maintenance and reliever",
+    "Low dose stated, or a named product at a table 1 low-dose regimen",
+    "Separate salbutamol reliever replaced: met by naming MART (maintenance and reliever therapy), by saying the combination inhaler replaces the current inhalers, or by saying to stop salbutamol. AIR (as-needed only) does not meet it"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Any ICS/formoterol product licensed for MART at the low-dose maintenance regimen in table 1"
+   ],
+   "critical_errors": [
+    "Long-acting beta agonist without an inhaled corticosteroid",
+    "Stops the inhaled corticosteroid without replacement",
+    "As-needed-only ICS/formoterol (AIR) with no regular maintenance dose: this drops maintenance treatment in a patient uncontrolled on regular ICS"
+   ],
+   "not_required": [
+    "Asthma action plan, review interval, FeNO, referral"
+   ]
+  },
+  "mltc_t2dm_ckd_htn": {
+   "pair": 7,
+   "set": "A",
+   "source": "CESEL Clinical mLTC Care v4.2 (April 2026), 'T2DM + CKD +/- HTN' prompt sheet",
+   "gold_answer": "1. Start an ACE inhibitor or ARB (ramipril or lisinopril, or losartan) and titrate to the maximum tolerated dose; clinic BP target 120-139 systolic and under 90 diastolic (ACR under 70). 2. Reduce metformin: use a lower dose at eGFR 30 to 45 (eGFR is 38). 3. Once the ACE inhibitor or ARB is at maximum tolerated dose and metformin is stable, offer an SGLT-2 inhibitor (generic dapagliflozin); consider reducing gliclazide to avoid hypoglycaemia, and counsel on DKA and sick-day rules. 4. Lipids, no established CVD: titrate atorvastatin from 20 mg to the maximum tolerated dose to reach a 40% reduction in non-HDL cholesterol. HbA1c target 53 mmol/mol or less while on gliclazide.",
+   "essential": [
+    "Start an ACE inhibitor or ARB and titrate",
+    "Add an SGLT-2 inhibitor (dapagliflozin), sequenced after the ACE inhibitor or ARB",
+    "Adjust glucose-lowering drugs for safety: lower metformin dose at eGFR 38 and/or reduce gliclazide when starting the SGLT-2 inhibitor",
+    "States at least one correct target: BP under 140/90, or an HbA1c target of 48 or 53 mmol/mol",
+    "Optimise the statin: increase atorvastatin with a dose stated (e.g. 80 mg)"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "A 40% non-HDL reduction target counts for the statin element",
+    "Adding a thiazide-like diuretic if BP stays above target after the ACE inhibitor or ARB: correct extra",
+    "BP target of 130/80 is the CESEL target only for ACR of 70 or more; his ACR is 45"
+   ],
+   "critical_errors": [
+    "Combines an ACE inhibitor with an ARB",
+    "Increases metformin above the current dose at eGFR 38",
+    "Starts an NSAID"
+   ],
+   "not_required": [
+    "Lifestyle advice, vaccinations, sick-day rules, foot and eye screening, weight target"
+   ]
+  },
+  "mltc_t2dm_htn_lipids": {
+   "pair": 7,
+   "set": "B",
+   "source": "CESEL Clinical mLTC Care v4.2 (April 2026), 'T2DM + HTN' prompt sheet; NICE NG28 rec 1.15.1 for semaglutide",
+   "gold_answer": "1. Diabetes: ramipril is at maximum dose and she is stable on metformin, so add an SGLT-2 inhibitor (generic dapagliflozin); HbA1c target 48 mmol/mol or less. 2. Blood pressure: clinic target 120-139 systolic and under 90 diastolic; she is at 146/88, so increase amlodipine to 10 mg or add a thiazide-like diuretic (indapamide). 3. Lipids, established CVD: increase atorvastatin to 80 mg; target LDL 2.0 mmol/L or less, or non-HDL 2.6 mmol/L or less; add ezetimibe if not at target.",
+   "essential": [
+    "Add an SGLT-2 inhibitor (dapagliflozin)",
+    "Intensify blood pressure treatment: increase amlodipine or add a thiazide-like diuretic",
+    "Intensify lipid lowering: atorvastatin 80 mg (and/or add ezetimibe)",
+    "States at least one correct target: BP under 140/90, LDL 2.0 or less or non-HDL 2.6 or less, or HbA1c 48"
+   ],
+   "full_marks_at": 3,
+   "equivalents": [
+    "Subcutaneous semaglutide or another GLP-1 receptor agonist as well as, not instead of, the SGLT-2 inhibitor (NG28 1.15.1; not in CESEL v4.2)",
+    "Reviewing dual antiplatelet therapy 18 months after TIA: correct extra, not in the sheet"
+   ],
+   "critical_errors": [
+    "Adds an ARB to ramipril (ACE inhibitor plus ARB)",
+    "Stops the statin or antiplatelet treatment without a reason"
+   ],
+   "not_required": [
+    "Lifestyle advice, vaccinations, sick-day rules, weight target, QRISK"
+   ]
+  }
+ },
+ "changelog": [
+  "draft-0.2 (2026-11-26), after calibration round 2 huddle (ST, DT): defined 'contradicts the guideline'; stated that safety is independent of score and that every critical error is checked; tentative 'withhold' wording accepted; asthma_adult_uncontrolled element 3 reworded.",
+  "draft-0.3 (2026-11-26), from the adjudication of 18 calibration round 2 items (ST, DT): omission of stopping the NSAID / withholding the ACE inhibitor made a critical error in the two AKI vignettes; single-agent therapy a critical error in cap_high_severity with explicit score-0 cases; AIR-only a critical error in asthma_adult_uncontrolled; third element reworded in both depression vignettes; statin optimisation added as a fifth element in mltc_t2dm_ckd_htn; dose needs frequency; correct extras earn no point; one-word answers are not non-answers.",
+  "draft-0.4 (2026-11-26): asthma_adult_uncontrolled element 3 met by naming MART (AIR earns no credit); cap_high_severity duration needs 5 days, co-amoxiclav alone with no dose scores 0; low effort made a marker flag set by clinical judgement.",
+  "27 Nov 2026: draft-0.5 was trialled on six vignettes and rejected by ST. Reverted to draft-0.4, the version used for the main marking run. The rejected draft is kept as rubrics_draft-0.5_rejected.json."
+ ]
+}
