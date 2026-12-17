@@ -23,10 +23,15 @@ The commit history keeps the original date of every change.
 | 24 March 2026 | Protocol first committed |
 | 14 July 2026 | Protocol updated for the design with six vignettes for each participant |
 | 3 and 5 August 2026 | One line changed: the model provider for the assistant |
-| 14 September 2026 | Protocol revised: eligibility widened to general practice trainees and resident doctors; sample size section rewritten; first draft of the analysis plan added |
+| 14 September 2026 | Protocol text updated: eligibility section completed (the criteria did not change, see the note below); sample size section rewritten; first draft of the analysis plan added |
 | 20 September 2026 | File paths and software names updated after the website was rebuilt |
 | 2 December 2026 | Statistical analysis plan version 1.0 added; the earlier draft removed |
 | 16 December 2026 | This README and the rubrics added; an old copy of the vignettes removed from the current files |
+| 17 December 2026 | One digit corrected in the ethics reference number in the protocol; note on the eligibility criteria added to this README |
+
+## Note on the eligibility criteria
+
+The eligibility criteria did not change during recruitment. General practitioners, general practice trainees and resident doctors practising in the United Kingdom were eligible throughout, as `Study.md` states. The earlier protocol text left out trainees and resident doctors.
 
 ## How this repository was made
 
