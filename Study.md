@@ -90,7 +90,7 @@ A second, independent hash of the participant ID selects **which 2 of the 6 non-
 
 ### Inclusion criteria
 - General Practitioners (GPs), GP trainees and resident doctors practising in the UK — the
-  registered population under KCL minimal-risk registration MRSP-25/26-58593 and the primary
+  registered population under KCL minimal-risk registration MRSP-25/26-585933 and the primary
   population of interest (updated 31 August 2026; an earlier draft restricted inclusion to
   registered GPs and wrongly excluded trainees)
 - Currently practising (at least 1 clinical session per week)
