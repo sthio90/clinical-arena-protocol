@@ -1,0 +1,261 @@
+---
+title: "Clinical AI Arena: results tables"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(tidyverse)
+library(gt)
+# Rendered by code/run_all.R from the project folder. The Knit button would
+# write the report into code/, so it stops here instead.
+if (!file.exists("code/config.R"))
+  stop("Run from the project folder: open clinical-ai-arena.Rproj, then ",
+       "source(\"code/run_all.R\").")
+source("code/config.R")     # output_dir
+results <- read_csv(file.path(output_dir, "results_raw.csv"),
+                    col_types = cols(data_modified = col_character(),
+                                     .default = col_guess()))
+
+outcome_label <- c(time = "Time to answer, minutes",
+                   accuracy = "Answer accuracy",
+                   confidence = "Confidence",
+                   safety = "Safe answer")
+
+fmt_p <- function(p_value) case_when(is.na(p_value) ~ "",
+                                     p_value < 0.001 ~ "<0.001",
+                                     TRUE ~ sprintf("%.3f", p_value))
+fmt_est <- function(estimate, lower, upper) {
+  if_else(is.na(estimate), "Not estimated",
+          sprintf("%.2f (%.2f to %.2f)", estimate, lower, upper))
+}
+
+# Descriptive text for one arm (prefix "ai_" or "manual_"); "  \n" is a
+# markdown line break, rendered by fmt_markdown().
+describe <- function(result_row, arm_prefix) {
+  arm_value <- function(column) result_row[[paste0(arm_prefix, column)]]
+  levels_text <- function(score_levels) {
+    paste(sapply(score_levels, function(level) {
+      sprintf("%s: %d (%.1f%%)", level, arm_value(paste0("n_", level)),
+              arm_value(paste0("pct_", level)))
+    }), collapse = "  \n")
+  }
+  switch(result_row$outcome,
+    time       = sprintf("%.1f (%.1f to %.1f)", arm_value("median_min"),
+                         arm_value("q1_min"), arm_value("q3_min")),
+    accuracy   = levels_text(0:2),
+    confidence = levels_text(1:5),
+    safety     = sprintf("%d (%.1f%%)", arm_value("n_safe"),
+                         arm_value("pct_safe")))
+}
+
+# Notes on convergence, for one row
+model_note <- function(result_row) {
+  notes <- c()
+  if (!isTRUE(result_row$converged)) notes <- c(notes, "did not converge")
+  if (!is.na(result_row$fit_error))
+    notes <- c(notes, paste("error:", result_row$fit_error))
+  if (isTRUE(result_row$singular))
+    notes <- c(notes, "singular fit (a variance estimated as zero), kept as specified")
+  paste(notes, collapse = "; ")
+}
+
+# What each estimate means for the AI arm (direction of benefit)
+effect_direction <- function(outcome) {
+  case_when(
+    outcome == "time" ~ "below 1 favours AI (shorter time with AI)",
+    outcome == "accuracy" ~
+      "above 1 favours AI (more accurate answers with AI)",
+    outcome == "confidence" ~
+      "above 1 means clinicians were more confident with AI",
+    outcome == "safety" ~ "above 1 favours AI (more safe answers with AI)")
+}
+
+make_table <- function(analysis_rows) {
+  analysis_rows <- analysis_rows |>
+    mutate(outcome = factor(outcome, names(outcome_label))) |>
+    arrange(outcome) |> mutate(outcome = as.character(outcome))
+  table_rows <- analysis_rows |>
+    rowwise() |>
+    # interaction analyses: one row per subgroup
+    mutate(outcome_text = if (is.na(subgroup)) outcome_label[[outcome]] else
+             paste0(outcome_label[[outcome]], ": ", tolower(subgroup)),
+           descriptive_ai = describe(pick(everything()), "ai_"),
+           descriptive_manual = describe(pick(everything()), "manual_"),
+           estimate_ci = fmt_est(estimate, lower, upper),
+           p_value_text = fmt_p(p_value),
+           note = model_note(pick(everything()))) |>
+    ungroup()
+  # interaction analyses: the subgroup rows have no p-values of their own; the
+  # p for interaction goes in the top row only
+  has_subgroups <- any(!is.na(table_rows$subgroup))
+  if (has_subgroups)
+    table_rows$p_value_text <- c(fmt_p(table_rows$p_interaction[1]),
+                                 rep("", nrow(table_rows) - 1))
+  has_accuracy <- any(analysis_rows$outcome == "accuracy")
+  results_table <- table_rows |>
+    select(outcome_text, n_ai, n_manual, descriptive_ai, descriptive_manual,
+           estimate_ci, p_value_text) |>
+    gt() |>
+    cols_label(outcome_text = "Outcome",
+               n_ai = "N in AI arm", n_manual = "N in non-AI arm",
+               descriptive_ai = "Descriptive in AI arm",
+               descriptive_manual = "Descriptive in non-AI arm",
+               estimate_ci = "Estimate (95% CI)",
+               p_value_text = if (has_subgroups) "p-interaction" else
+                 "p-value") |>
+    fmt_markdown(columns = c(descriptive_ai, descriptive_manual)) |>
+    cols_align("left",
+               columns = c(outcome_text, descriptive_ai, descriptive_manual)) |>
+    cols_align("center", columns = c(n_ai, n_manual)) |>
+    # keep "estimate (lower to upper)" on one line
+    tab_style(style = cell_text(whitespace = "nowrap"),
+              locations = cells_body(columns = estimate_ci)) |>
+    # every cell top-aligned, so each outcome's label and results share
+    # the top line when the descriptives run over several lines
+    tab_style(style = cell_text(v_align = "top"), locations = cells_body()) |>
+    # a line between outcomes, and a dark line between the table and its notes
+    tab_options(table.font.size = 13,
+                table_body.hlines.color = "#999999",
+                table_body.border.bottom.color = "#333333",
+                table_body.border.bottom.width = px(2))
+  # Source notes: header, effect scale and direction, descriptives, model notes
+  analysis_label <- analysis_rows$analysis_label[1]
+  results_table <- tab_source_note(results_table, md(paste0(
+    "**Notes on ", tolower(substr(analysis_label, 1, 1)),
+    substring(analysis_label, 2), "**")))
+  note_rows <- distinct(table_rows, outcome, effect)
+  for (row_index in seq_len(nrow(note_rows))) {
+    note_row <- note_rows[row_index, ]
+    results_table <- tab_source_note(results_table, paste0(
+      outcome_label[[note_row$outcome]], ": ", note_row$effect, "; ",
+      effect_direction(note_row$outcome), "."))
+  }
+  if (has_subgroups)
+    results_table <- tab_source_note(results_table, paste(
+      "p-interaction: tests whether the AI effect differs between the two",
+      "groups (the arm by group interaction in one model, Kenward-Roger).",
+      "Both groups' time ratios come from that model."))
+  results_table <- tab_source_note(results_table, paste(
+    "Descriptives: time, median (interquartile range) in minutes;",
+    "accuracy (0 incorrect or unsafe, 1 partially correct, 2 correct and complete)",
+    "and confidence (1 very unsure to 5 very confident), n (%) at each level;",
+    "safety, n (%) safe. N = responses analysed."))
+  if (has_accuracy) {
+    accuracy_row <- filter(analysis_rows, outcome == "accuracy")
+    non_inferiority_result <- case_when(
+      is.na(accuracy_row$non_inferior) ~ "not estimated",
+      accuracy_row$non_inferior ~ sprintf(
+        "lower limit %.2f, so AI is non-inferior", accuracy_row$lower),
+      TRUE ~ sprintf("lower limit %.2f, so non-inferiority is not shown",
+                     accuracy_row$lower))
+    results_table <- tab_source_note(results_table, sprintf(paste(
+      "Answer accuracy, non-inferiority: the margin is an odds ratio of %.2f",
+      "(AI vs manual); non-inferior if the lower 95%% confidence limit is",
+      "above the margin. Result: %s. The p-value tests an odds ratio of 1",
+      "(superiority)."), accuracy_row$ni_margin, non_inferiority_result))
+  }
+  # one note per outcome and model note (the multimorbidity rows share a model)
+  for (row_index in which(table_rows$note != "" &
+                          !duplicated(table_rows[c("outcome", "note")])))
+    results_table <- tab_source_note(results_table, paste0(
+      "Model, ", outcome_label[[table_rows$outcome[row_index]]], ": ",
+      table_rows$note[row_index], "."))
+  excluded_rows <- table_rows |>
+    filter(excl_clinicians > 0 | excl_resp_ai > 0 | excl_resp_manual > 0)
+  if (nrow(excluded_rows) > 0 &&
+      analysis_rows$population[1] %in% c("low_effort", "per_protocol",
+                                         "correct_only"))
+    for (row_index in seq_len(nrow(excluded_rows)))
+      results_table <- tab_source_note(results_table, sprintf(
+        "Excluded compared with the main analysis, %s: %d clinicians; responses %d AI, %d non-AI.",
+        excluded_rows$outcome_text[row_index],
+        excluded_rows$excl_clinicians[row_index],
+        excluded_rows$excl_resp_ai[row_index],
+        excluded_rows$excl_resp_manual[row_index]))
+  if (!all(is.na(analysis_rows$pred_min_diff)) &&
+      analysis_rows$analysis[1] == "main") {
+    time_row <- filter(analysis_rows, outcome == "time")
+    results_table <- tab_source_note(results_table, sprintf(paste(
+      "Predicted typical (geometric mean) time: %.1f minutes with AI,",
+      "%.1f minutes without; difference %.1f minutes."),
+      time_row$pred_min_ai, time_row$pred_min_manual, time_row$pred_min_diff))
+  }
+  results_table
+}
+```
+
+```{r data-source, results = "asis"}
+# Which data file these results came from (recorded by 03_analysis.R). File
+# name only; the full path, date, counts and checksum are in results_raw.csv
+# and model_log.txt.
+if ("data_file" %in% names(results)) {
+  cat(sprintf("**Data:** `%s`.  \n**Results file:** `%s`.",
+              basename(results$data_file[1]),
+              file.path(output_dir, "results_raw.csv")))
+} else {
+  cat("**Data source not recorded.** Rerun 03_analysis.R.")
+}
+```
+
+## Participant flow
+
+```{r participant-flow}
+# Counts by arm at each step, written by 02_flow_chart.R
+flow_path <- file.path(output_dir, "participant_flow.csv")
+if (file.exists(flow_path)) {
+  participant_flow <- read_csv(flow_path, show_col_types = FALSE)
+  participant_flow |>
+    gt(groupname_col = "section") |>
+    cols_hide(kind) |>
+    cols_label(step = "",
+               ai_clinicians = "Clinicians", ai_responses = "Responses",
+               manual_clinicians = "Clinicians", manual_responses = "Responses",
+               total_clinicians = "Clinicians", total_responses = "Responses") |>
+    tab_spanner("AI arm", c(ai_clinicians, ai_responses)) |>
+    tab_spanner("Non-AI arm", c(manual_clinicians, manual_responses)) |>
+    tab_spanner("Total", c(total_clinicians, total_responses)) |>
+    sub_missing(missing_text = "") |>
+    tab_style(cell_text(weight = "bold"),
+              cells_body(rows = kind == "population")) |>
+    tab_style(cell_text(indent = px(16)),
+              cells_body(columns = step, rows = kind == "exclusion")) |>
+    tab_style(cell_text(indent = px(32), color = "#555555"),
+              cells_body(columns = step, rows = kind == "detail")) |>
+    tab_options(table.font.size = 13, row_group.font.weight = "bold",
+                table_body.border.bottom.color = "#333333",
+                table_body.border.bottom.width = px(2)) |>
+    tab_source_note(md("**Notes on participant flow**")) |>
+    tab_source_note(paste(
+      "Responses are completed vignettes. Bold rows are the populations",
+      "analysed. In them, a clinician is counted in an arm if they have at",
+      "least one response in it; the total counts each clinician once.",
+      "Exclusion rows count responses only: a clinician can lose some",
+      "responses and stay in.")) |>
+    tab_source_note(paste(
+      "Every section after the first starts from the analysis set. A response",
+      "with a missing outcome is left out of that outcome's model only; the",
+      "results tables give N analysed for each outcome.")) |>
+    tab_source_note(paste(
+      "Clinicians with no responses left: clinicians in the section's",
+      "starting population (the analysis file, then the analysis set) who",
+      "have no responses in the population above, so they drop out of that",
+      "analysis.")) |>
+    tab_source_note(paste(
+      "Timer fault: responses submitted on or before 8 September 2026 have no",
+      "time because of a fault in the earlier heartbeat-based timer. They are",
+      "kept for accuracy, confidence and safety."))
+} else {
+  knitr::asis_output("**Participant flow not recorded.** Rerun 02_flow_chart.R.")
+}
+```
+
+```{r tables, results = "asis"}
+for (analysis_id in unique(results$analysis)) {
+  analysis_rows <- filter(results, analysis == analysis_id)
+  cat("\n\n## ", analysis_rows$analysis_label[1], "\n\n")
+  # raw HTML block, so pandoc keeps the table's styling
+  cat(knitr::raw_html(as_raw_html(make_table(analysis_rows), inline_css = FALSE)))
+}
+```

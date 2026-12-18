@@ -1,0 +1,213 @@
+---
+title: "Clinical AI Arena: data checks"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 4)
+library(tidyverse)
+# Rendered by code/run_all.R from the project folder. The Knit button would
+# write the report into code/, so it stops here instead.
+if (!file.exists("code/config.R"))
+  stop("Run from the project folder: open clinical-ai-arena.Rproj, then ",
+       "source(\"code/run_all.R\").")
+source("code/config.R")     # data_path
+source("code/functions.R")
+all_data <- read_arena(data_path) |> prepare_data()
+analysis_data <- filter(all_data, in_analysis_set == 1)   # main analysis population
+clinician_data <- analysis_data |>
+  distinct(clinician, years_experience, setting, role, low_effort_participant)
+show_table <- function(table_data, ...) knitr::kable(table_data, digits = 2, ...)
+```
+
+Data file: `r basename(data_path)`.
+All rows: `r nrow(all_data)` responses from `r n_distinct(all_data$clinician)` clinicians.
+Main analysis population (`in_analysis_set == 1`): `r nrow(analysis_data)` responses from
+`r n_distinct(analysis_data$clinician)` clinicians. Summaries below use the main analysis
+population unless stated. Response-level variables are summarised per
+response; clinician-level variables (years of experience, setting, role,
+low-effort flag) once per clinician.
+
+# Checks
+
+The analysis script stops if any check with action "stop" fails.
+
+```{r checks}
+run_checks(all_data) |> show_table()
+```
+
+## Exclusions (all rows)
+
+```{r exclusions}
+all_data |> count(in_analysis_set, excluded_reason) |> show_table()
+all_data |> count(per_protocol, per_protocol_excluded_reason) |> show_table()
+```
+
+## Time flags against missing time (all rows)
+
+```{r timeflag}
+all_data |> count(time_flag, time_missing = is.na(time_sec)) |> show_table()
+```
+
+## Responses per clinician
+
+```{r per-clin}
+analysis_data |> count(clinician) |>
+  count(responses = n, name = "clinicians") |> show_table()
+```
+
+# Continuous variables
+
+```{r cont-fun}
+summarise_continuous <- function(values) {
+  values <- values[!is.na(values)]
+  tibble(n = length(values), mean = mean(values), sd = sd(values),
+         min = min(values), p5 = quantile(values, 0.05, names = FALSE),
+         q1 = quantile(values, 0.25, names = FALSE), median = median(values),
+         q3 = quantile(values, 0.75, names = FALSE),
+         p95 = quantile(values, 0.95, names = FALSE), max = max(values),
+         skewness = mean((values - mean(values))^3) / sd(values)^3)
+}
+summarise_by_arm <- function(data, variable) {
+  bind_rows(
+    summarise_continuous(data[[variable]]) |>
+      mutate(arm = "All", missing = sum(is.na(data[[variable]]))),
+    data |> group_by(arm = as.character(arm_label)) |>
+      group_modify(function(arm_data, ...) {
+        summarise_continuous(arm_data[[variable]]) |>
+          mutate(missing = sum(is.na(arm_data[[variable]])))
+      }) |>
+      ungroup()
+  ) |> relocate(arm, n, missing)
+}
+```
+
+## Time to answer (minutes)
+
+```{r time}
+summarise_by_arm(analysis_data, "time_min") |> show_table()
+ggplot(filter(analysis_data, !is.na(time_min)), aes(time_min)) +
+  geom_histogram(bins = 40) + facet_wrap(~ arm_label, ncol = 1) +
+  labs(x = "Time to answer (minutes)", y = "Responses")
+```
+
+## Log time to answer (log seconds, the scale of the primary model)
+
+```{r logtime}
+summarise_by_arm(analysis_data, "log_time") |> show_table()
+ggplot(filter(analysis_data, !is.na(log_time)), aes(log_time)) +
+  geom_histogram(bins = 40) + facet_wrap(~ arm_label, ncol = 1) +
+  labs(x = "log(time in seconds)", y = "Responses")
+```
+
+Time by vignette:
+
+```{r time-vig, fig.height = 5}
+ggplot(filter(analysis_data, !is.na(time_min)),
+       aes(time_min, vignette, fill = arm_label)) +
+  geom_boxplot() + scale_x_log10() +
+  labs(x = "Time to answer (minutes, log scale)", y = NULL, fill = "Arm")
+```
+
+## Years of clinical experience (one row per clinician)
+
+```{r years}
+summarise_continuous(clinician_data$years_experience) |>
+  mutate(missing = sum(is.na(clinician_data$years_experience))) |> show_table()
+ggplot(clinician_data, aes(years_experience)) + geom_histogram(binwidth = 1) +
+  labs(x = "Years of clinical experience", y = "Clinicians")
+```
+
+# Binary and categorical variables
+
+```{r cat-fun}
+count_by_arm <- function(data, variable) {
+  data |>
+    mutate(level = as.character(.data[[variable]]),
+           arm = as.character(arm_label)) |>
+    count(arm, level) |>
+    bind_rows(count(mutate(data, level = as.character(.data[[variable]])), level) |>
+                mutate(arm = "All")) |>
+    group_by(arm) |> mutate(pct = 100 * n / sum(n)) |> ungroup() |>
+    mutate(value = sprintf("%d (%.1f%%)", n, pct)) |>
+    select(level, arm, value) |>
+    pivot_wider(names_from = arm, values_from = value, values_fill = "0 (0.0%)") |>
+    relocate(level, AI, Manual, All)
+}
+count_clinicians <- function(variable) {
+  clinician_data |> count(level = as.character(.data[[variable]])) |>
+    mutate(pct = 100 * n / sum(n))
+}
+```
+
+Response-level variables, n (%) by arm. Missing values appear as level `NA`.
+
+```{r cat-resp, results = "asis"}
+for (variable in c("accuracy", "confidence", "safe", "period", "topic",
+                   "vignette", "vignette_set", "one_word", "time_flag")) {
+  cat("\n\n## ", variable, "\n\n")
+  print(show_table(count_by_arm(analysis_data, variable)))
+}
+```
+
+Clinician-level variables, n (%) of clinicians:
+
+```{r cat-clin, results = "asis"}
+for (variable in c("setting", "role", "low_effort_participant")) {
+  cat("\n\n## ", variable, "\n\n")
+  print(show_table(count_clinicians(variable)))
+}
+```
+
+## Arm balance by vignette
+
+Each vignette should be done about equally often with and without AI.
+
+```{r vig-arm}
+analysis_data |> count(vignette, arm_label) |>
+  pivot_wider(names_from = arm_label, values_from = n, values_fill = 0) |>
+  show_table()
+```
+
+## Arm by period
+
+```{r arm-period}
+analysis_data |> count(arm_label, period) |>
+  pivot_wider(names_from = period, values_from = n, names_prefix = "period ") |>
+  show_table()
+```
+
+# Correlation matrix
+
+Spearman correlations between the analysis variables, one row per response,
+pairwise complete. Setting and role are coded 0/1 in the order of their
+levels (`r paste(levels(analysis_data$setting), collapse = " / ")`;
+`r paste(levels(analysis_data$role), collapse = " / ")`). This ignores clustering by
+clinician, so it is descriptive only.
+
+```{r corr, fig.width = 7, fig.height = 6}
+correlation_matrix <- analysis_data |>
+  transmute(arm_ai = ai_c + 0.5, period = as.numeric(period) - 1,
+            years_experience,
+            setting = as.numeric(setting) - 1, role = as.numeric(role) - 1,
+            log_time, accuracy, confidence, safe) |>
+  cor(method = "spearman", use = "pairwise.complete.obs")
+show_table(correlation_matrix)
+as_tibble(correlation_matrix, rownames = "row_variable") |>
+  pivot_longer(-row_variable, names_to = "column_variable",
+               values_to = "correlation") |>
+  mutate(row_variable = factor(row_variable, rownames(correlation_matrix)),
+         column_variable = factor(column_variable,
+                                  rev(rownames(correlation_matrix)))) |>
+  ggplot(aes(row_variable, column_variable, fill = correlation)) +
+  geom_tile() +
+  geom_text(aes(label = sprintf("%.2f", correlation)), size = 3) +
+  scale_fill_gradient2(limits = c(-1, 1)) +
+  labs(x = NULL, y = NULL, fill = "Spearman") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```

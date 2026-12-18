@@ -1,0 +1,36 @@
+# Backstop: code/ should hold code only. Nothing that could carry data or
+# results may be committed. (The GitHub web uploader ignores this file:
+# upload with git from the command line.)
+
+# Rendered reports and knitting leftovers
+*.html
+*_files/
+*_cache/
+*.knit.md
+*.utf8.md
+
+# Data and results
+*.csv
+*.tsv
+*.txt
+*.log
+*.rds
+*.rda
+*.RData
+*.xlsx
+*.xls
+*.sav
+*.dta
+*.json
+*.parquet
+*.pdf
+*.docx
+*.pptx
+output/
+results_html/
+simulated/
+
+# RStudio and system files
+.Rhistory
+.Rproj.user/
+.DS_Store
